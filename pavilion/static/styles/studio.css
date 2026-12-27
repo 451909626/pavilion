@@ -1,0 +1,53 @@
+/* Appearance drawer. The backdrop stays clear so each choice previews on the page behind it. */
+#studio { margin:0 0 0 auto; padding:0; width:min(408px,100vw); height:100dvh; max-height:none; border:0; border-left:1px solid var(--line);
+  border-radius:0; background:color-mix(in srgb,var(--raised) 94%,transparent); backdrop-filter:blur(14px); overflow:hidden;
+  box-shadow:-30px 0 70px -40px #0b1412cc }
+#studio[open] { animation:drawer-in .38s var(--ease) }
+#studio::backdrop { background:#0d161420; backdrop-filter:none }
+@keyframes drawer-in { from { transform:translateX(40px); opacity:0 } }
+.studio-sheet { display:flex; flex-direction:column; height:100% }
+.studio-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; padding:22px 18px 14px 24px; border-bottom:1px solid var(--hair) }
+.studio-head h2 { font-size:20px }
+.studio-head p { margin-top:4px; font-family:var(--kai); letter-spacing:.14em }
+.studio-body { flex:1; overflow:auto; padding:4px 24px 18px; overscroll-behavior:contain }
+.studio-body section { padding:16px 0 6px; border-bottom:1px solid var(--hair) }
+.studio-body h3 { margin:0 0 12px; display:flex; align-items:center; gap:9px; font:600 13px var(--serif); letter-spacing:.3em; color:var(--muted) }
+.studio-body h3::before { content:""; width:6px; height:6px; background:var(--seal); transform:rotate(45deg); border-radius:1px }
+.opt { display:grid; grid-template-columns:44px minmax(0,1fr); gap:10px; align-items:start; margin-bottom:12px }
+.studio-body>.opt { margin-top:16px }
+.opt-name { padding-top:7px; font-size:13px; color:var(--muted) }
+.choice { display:flex; flex-wrap:wrap; gap:6px }
+.choice button { min-height:32px; padding:5px 11px; font-size:13px; color:var(--muted); border:1px solid var(--line); border-radius:99px; background:var(--card); gap:6px }
+.choice button:hover:not(:disabled) { color:var(--ink); border-color:color-mix(in srgb,var(--brand) 45%,var(--line)) }
+.choice [aria-pressed=true] { color:var(--paper); background:var(--brand); border-color:var(--brand); font-weight:580 }
+.choice [aria-pressed=true]:hover:not(:disabled) { color:var(--paper) }
+.choice button:active:not(:disabled) { transform:scale(.95) }
+.flag .icon { width:13px; height:13px; margin-left:-3px; stroke-width:2.4; opacity:.28 }
+.flag[aria-pressed=true] { color:var(--brand); background:var(--tint); border-color:color-mix(in srgb,var(--brand) 40%,var(--line)) }
+.flag[aria-pressed=true]:hover:not(:disabled) { color:var(--brand) }
+.flag[aria-pressed=true] .icon { opacity:1 }
+.dab { width:12px; height:12px; flex:none; border-radius:50%; box-shadow:inset 0 0 0 1px #00000026,0 0 0 1.5px #ffffff59 }
+.tone-auto { background:linear-gradient(115deg,#f4f0e6 50%,#11171a 50%) }
+.tone-clock { background:conic-gradient(#f7dccb,#f4f0e6,#f3c591,#1d2d38,#f7dccb) }
+.tone-dawn { background:linear-gradient(#dcd9e8,#f7dccb) }
+.tone-day { background:linear-gradient(#d7e4e1,#f4f0e6) }
+.tone-dusk { background:linear-gradient(#cdb3ad,#f3c591) }
+.tone-night { background:linear-gradient(#0c1215,#1d2d38) }
+.ink-bamboo { background:#2b6853 } .ink-indigo { background:#2f5c8c } .ink-ochre { background:#8a5a1c } .ink-rouge { background:#a13c56 } .ink-soot { background:#2e3532 }
+.slide { align-items:center; gap:12px; padding-top:5px }
+.slide input { flex:1; min-width:0; height:22px; accent-color:var(--brand); cursor:pointer }
+.slide output { width:38px; font:12px var(--mono); color:var(--muted); text-align:right }
+.studio-note { font-size:12px; line-height:1.6; color:var(--muted) }
+#studio-calm { margin-top:6px; padding:9px 12px; border-radius:9px; background:var(--warm); color:var(--gold) }
+.studio-foot { display:flex; align-items:center; gap:14px; padding:14px 24px calc(14px + env(safe-area-inset-bottom)); border-top:1px solid var(--hair) }
+.studio-foot .secondary { flex:none }
+@media(max-width:620px) {
+  #studio { margin:auto 0 0; width:100vw; max-width:none; height:auto; max-height:76dvh; border-left:0; border-top:1px solid var(--line); border-radius:18px 18px 0 0;
+    box-shadow:0 -30px 70px -40px #0b1412cc }
+  #studio[open] { animation-name:sheet-up }
+  .studio-sheet { max-height:76dvh }
+  .studio-head { padding:16px 12px 12px 18px }
+  .studio-body { padding:2px 18px 14px }
+  .studio-foot { padding-inline:18px }
+}
+@keyframes sheet-up { from { transform:translateY(40px); opacity:0 } }

@@ -1,0 +1,86 @@
+.legend { display:flex; align-items:center; gap:10px 18px; flex-wrap:wrap; margin:0 0 10px; padding:10px 14px; border:1px solid var(--hair); border-radius:11px;
+  background:color-mix(in srgb,var(--raised) 60%,transparent) }
+.legend-name { font:600 12px var(--serif); letter-spacing:.2em; color:var(--ink) }
+.legend .rule { width:1px; height:16px; background:var(--line) }
+.legend .toggle { margin-left:auto }
+.legend-note { margin:0 2px 14px; font-size:12.5px }
+.toggle { color:var(--muted); cursor:pointer; font-size:13px }
+.toggle input { accent-color:var(--brand); width:15px; height:15px; cursor:pointer }
+.mode,.kind { font-size:12px; color:var(--muted) }
+.mode i { border-top:2px solid var(--blue); width:24px }
+.mode.derp i,.mode.peer i { border-top:2px dashed var(--relay) }
+.mode.probe i,.mode.unknown i { border-top:2px dotted var(--muted) }
+.mode.static i { border-top:2px dashed var(--purple) }
+.mode.mixed i { border-top:2px dashed var(--gold) }
+/* Shape and colour both tell the kinds apart: peers are square, hosts six-sided, outbound-only round. */
+.kind i { width:13px; height:13px; background:var(--brand); border-radius:4px }
+.kind.host i { background:var(--blue); border-radius:0; clip-path:polygon(25% 3%,75% 3%,100% 50%,75% 97%,25% 97%,0 50%) }
+.kind.out i { background:var(--gold); border-radius:50% }
+.kind.gone i { background:none; border:1.5px dashed var(--muted) }
+.map-layout,.path-info { display:grid; gap:16px; align-items:start; grid-template-columns:minmax(0,1fr) }
+.drawing { min-width:0; padding:9px; margin-top:8px }
+.map-layout .drawing { margin-top:0 }
+#graph { max-width:100%; height:auto; display:block; margin:auto; font-family:var(--sans); fill:var(--ink) }
+#graph [role=button] { cursor:pointer }
+#graph [role=button]:focus-visible { outline-offset:0 }
+#graph .canvas { fill:var(--raised) }
+#graph .site-box { fill:var(--sunk); stroke:var(--line); stroke-width:1 }
+#graph .site-mark,#graph .site-label { color:var(--brand); fill:var(--brand) }
+#graph .site-mark { fill:none }
+#graph .name,#graph .site-label { font-weight:630 }
+#graph .ip,#graph .sub { fill:var(--muted) }
+#graph .ip { font-family:var(--mono) }
+#graph .svc { fill:var(--tint); stroke:color-mix(in srgb,var(--brand) 22%,transparent); stroke-width:1 }
+#graph .route-bg { fill:var(--cool) }
+#graph [data-service]:hover rect,#graph [data-device]:hover rect,#graph [data-path]:hover rect { stroke:var(--brand) }
+#graph .node { color:var(--brand) }
+#graph .node.server { color:var(--blue) }
+#graph .node.outbound { color:var(--gold) }
+#graph .hit { fill:transparent }
+#graph .node:hover .hit { fill:color-mix(in srgb,currentColor 7%,transparent) }
+#graph .chosen .hit { stroke:currentColor; stroke-width:1.6; fill:color-mix(in srgb,currentColor 9%,transparent) }
+#graph .device-body { fill:currentColor }
+#graph .device-icon { color:var(--raised) }
+#graph .offline .device-body,#graph .unknown .device-body { fill:var(--raised); stroke:currentColor; stroke-dasharray:4 3 }
+#graph .offline .device-icon,#graph .unknown .device-icon { color:inherit }
+#graph .lamp { fill:var(--muted); stroke:var(--raised); stroke-width:1.5 }
+#graph .online .lamp { fill:var(--lamp) }
+#graph .unknown .lamp { fill:var(--raised); stroke:var(--muted) }
+#graph .wire { fill:none; stroke-linecap:round; color:var(--blue) }
+#graph .trace { stroke:currentColor; stroke-width:1.9; opacity:.86 }
+#graph .touch { stroke:transparent; stroke-width:12 }
+#graph .wire.probe.direct .trace,#graph .wire.unknown .trace { stroke:var(--muted); stroke-dasharray:2 6 }
+#graph .wire.derp .trace,#graph .wire.peer .trace { stroke:var(--relay); stroke-dasharray:7 5 }
+#graph .wire.mixed .trace { stroke:var(--gold); stroke-dasharray:5 3 }
+#graph .wire.static .trace { stroke:var(--purple); stroke-dasharray:5 5 }
+/* With lively motion, observed traffic breathes. A registered private link is configuration and stays still. */
+:root[data-motion=lively] #graph .wire[data-pair] .trace { animation:alive 3.2s ease-in-out infinite alternate }
+:root[data-motion=lively] #graph .wire[data-pair]:nth-of-type(odd) .trace { animation-delay:-1.6s }
+@keyframes alive { from { stroke-opacity:.5 } to { stroke-opacity:1 } }
+#graph .wire:hover .trace,#graph .wire.related .trace { stroke-width:3; opacity:1; animation:none!important }
+#graph .dim,#graph .filtered { opacity:.25 }
+#graph .node.chosen { opacity:1 }
+aside { padding:21px; overflow-wrap:anywhere; min-width:0 }
+aside .spread { margin-bottom:13px }
+aside .copy { padding-left:0; margin-top:6px }
+aside .kinds { display:grid; gap:9px; margin-top:14px; justify-items:start }
+.path-info { margin-top:19px; grid-template-columns:minmax(0,1fr) minmax(300px,.8fr) }
+.path-info .section { margin-top:0 }
+.steps { list-style:none; padding:20px; counter-reset:steps; overflow-wrap:anywhere }
+.steps li { position:relative; padding:1px 0 22px 42px; counter-increment:steps }
+.steps li:last-child { padding-bottom:0 }
+.steps li:not(:last-child)::before { content:""; position:absolute; left:13px; top:17px; bottom:-2px; border-left:1px dashed var(--muted); opacity:.6 }
+.steps li::after { content:counter(steps); display:grid; place-items:center; position:absolute; top:0; left:0; width:27px; height:27px;
+  font:600 13px var(--serif); border-radius:47% 53% 52% 48%/54% 46% 54% 46%; color:var(--brand); background:var(--tint) }
+.steps strong { margin-right:10px }
+.steps p { margin-top:5px }
+@container(min-width:1060px) { .map-layout { grid-template-columns:minmax(0,1fr) 306px } }
+@container(max-width:740px) { .path-info { grid-template-columns:minmax(0,1fr) } }
+@container(max-width:550px) {
+  .drawing { padding:4px }
+  .legend { gap:8px 12px; padding:9px 11px }
+  .legend .rule { display:none }
+  .legend .toggle { margin:0 }
+  .mode i { width:16px }
+  aside { padding:16px }
+}

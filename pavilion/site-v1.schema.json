@@ -1,0 +1,168 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Pavilion · 兰亭主页配置 v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["version", "id", "title"],
+  "properties": {
+    "version": {"type": "integer", "const": 1},
+    "id": {"$ref": "#/$defs/id"},
+    "title": {"$ref": "#/$defs/text"},
+    "services": {"type": "array", "items": {"$ref": "#/$defs/service"}},
+    "appearance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "garden": {"$ref": "#/$defs/garden"},
+        "scroll": {"$ref": "#/$defs/scroll"}
+      }
+    },
+    "network": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "suffix": {"$ref": "#/$defs/text"},
+        "sites": {"type": "array", "items": {"$ref": "#/$defs/site"}},
+        "devices": {"type": "array", "items": {"$ref": "#/$defs/device"}},
+        "links": {"type": "array", "items": {"$ref": "#/$defs/link"}}
+      }
+    }
+  },
+  "$defs": {
+    "id": {"type": "string", "pattern": "^(?!(?:constructor|prototype)$)[a-z0-9][a-z0-9_-]{0,62}$"},
+    "text": {"type": "string", "pattern": "\\S", "maxLength": 2048},
+    "reference": {"type": ["string", "null"], "pattern": "^(?!(?:constructor|prototype)$)[a-z0-9][a-z0-9_-]{0,62}$"},
+    "url": {
+      "type": "string", "maxLength": 2048,
+      "pattern": "^[Hh][Tt][Tt][Pp][Ss]?://(?:\\[[0-9a-fA-F:.]+\\]|[^:/\\\\@?#<>\\[\\]^|%\\s\\u0000-\\u001f\\u007f]+)(?::[0-9]+)?(?:/[^\\\\?#\\s\\u0000-\\u001f\\u007f]*)?$",
+      "description": "HTTP 或 HTTPS 地址，可带端口和路径。禁止登录信息、查询或片段。"
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name", "scope"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/text"},
+        "scope": {"enum": ["lan", "private"]},
+        "url": {"$ref": "#/$defs/url"},
+        "icon": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "pinned": {"type": "boolean"},
+        "host": {"$ref": "#/$defs/reference"},
+        "tracked": {"type": "boolean"},
+        "steps": {"type": "array", "items": {"$ref": "#/$defs/step"}}
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["name"],
+      "properties": {
+        "name": {"$ref": "#/$defs/text"},
+        "detail": {"$ref": "#/$defs/text"},
+        "device": {"$ref": "#/$defs/reference"}
+      }
+    },
+    "site": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/text"},
+        "icon": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "side": {"enum": ["left", "right", null]}
+      }
+    },
+    "device": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "name"],
+      "properties": {
+        "id": {"$ref": "#/$defs/id"},
+        "name": {"$ref": "#/$defs/text"},
+        "icon": {"$ref": "#/$defs/text"},
+        "description": {"$ref": "#/$defs/text"},
+        "site": {"$ref": "#/$defs/reference"},
+        "lan": {"$ref": "#/$defs/text"},
+        "access": {"$ref": "#/$defs/text"},
+        "mode": {"enum": ["both", "outbound", "unknown"]}
+      }
+    },
+    "link": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["from", "to", "label"],
+      "properties": {
+        "from": {"$ref": "#/$defs/id"},
+        "to": {"$ref": "#/$defs/id"},
+        "label": {"$ref": "#/$defs/text"}
+      }
+    },
+    "percent": {"type": "integer", "minimum": 0, "maximum": 100},
+    "clock": {"enum": ["h24", "h12", "off"]},
+    "garden": {
+      "title": "诗词版",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tone": {"enum": ["auto", "day", "night"]},
+        "clock": {"$ref": "#/$defs/clock"},
+        "layers": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bamboo": {"type": "boolean"},
+            "pavilion": {"type": "boolean"},
+            "stream": {"type": "boolean"}
+          }
+        },
+        "levels": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "bamboo": {"$ref": "#/$defs/percent"},
+            "pavilion": {"$ref": "#/$defs/percent"},
+            "stream": {"$ref": "#/$defs/percent"}
+          }
+        },
+        "showPoem": {"type": "boolean"},
+        "placement": {"enum": ["side", "below"]},
+        "frequency": {"enum": ["refresh", "hourly", "daily"]},
+        "hours": {"type": "integer", "minimum": 1, "maximum": 24},
+        "font": {
+          "type": "string", "maxLength": 120,
+          "pattern": "^[^\\u0000-\\u001f\\u007f\\u202a-\\u202e\\u2066-\\u2069]*$",
+          "description": "本机字体名称，空字符串使用霞鹜文楷。"
+        }
+      }
+    },
+    "scroll": {
+      "title": "画卷版",
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tone": {"enum": ["auto", "clock", "dawn", "day", "dusk", "night"]},
+        "season": {"enum": ["auto", "spring", "summer", "autumn", "winter"]},
+        "ink": {"enum": ["bamboo", "indigo", "ochre", "rouge", "soot"]},
+        "canvas": {"enum": ["off", "s", "m", "l"]},
+        "motion": {"enum": ["still", "gentle", "lively"]},
+        "clock": {"$ref": "#/$defs/clock"},
+        "density": {"enum": ["airy", "compact"]},
+        "grain": {"$ref": "#/$defs/percent"},
+        "cups": {"type": "boolean"},
+        "birds": {"type": "boolean"},
+        "fall": {"type": "boolean"},
+        "mist": {"type": "boolean"},
+        "shade": {"type": "boolean"},
+        "parallax": {"type": "boolean"},
+        "ripple": {"type": "boolean"},
+        "shichen": {"type": "boolean"},
+        "calendar": {"type": "boolean"},
+        "verse": {"type": "boolean"}
+      }
+    }
+  }
+}

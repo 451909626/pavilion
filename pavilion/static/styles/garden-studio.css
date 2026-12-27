@@ -1,0 +1,269 @@
+/* Poetry edition appearance card. It hangs just under the launcher button in the header and unfolds
+   out of it toward the middle of the window. It is a fixed layer on every page and screen size, so the
+   page beneath never moves. studio.js measures the button, sets the --dock-* and --from-* values and
+   plays the unfolding and the folding. Only this edition loads these styles. */
+#studio {
+  --option-height:26px;
+  --face:#fbfbf9ee; --well:#1c263a0d; --chip:#fff; --chip-edge:0 0 0 1px #1c263a10,0 1px 2px #1e283c1c;
+  --rail:#dfe4e5; --knob:#fff; --wash-a:#a8dedc80; --wash-b:#bcc4fa80; --wash-c:#fadec4a6;
+  --edge:16px; --lift:0 1px 2px #1e283c12,0 16px 34px -14px #1e283c38,0 40px 72px -36px #283a5c5c;
+  position:fixed; inset:var(--dock-y,16px) auto auto var(--dock-x,16px); margin:0; padding:0;
+  width:min(720px,calc(100% - 2*var(--garden-inset))); max-width:none;
+  height:fit-content; max-height:var(--dock-room,calc(100dvh - 32px)); overflow:hidden; overflow-wrap:normal; color:var(--ink);
+  border:1px solid var(--line); border-radius:22px; background:var(--face);
+  transform-origin:var(--from-x,100%) var(--from-y,0);
+  -webkit-backdrop-filter:blur(22px) saturate(1.12); backdrop-filter:blur(22px) saturate(1.12);
+  box-shadow:inset 0 1px 0 #ffffff44,var(--lift);
+  transition:background .16s,border-color .16s,box-shadow .16s;
+}
+:root[data-tone=night] #studio {
+  --face:#1a2228f2; --well:#f0f8ff0d; --chip:#f0f8ff1c; --chip-edge:inset 0 0 0 1px #f0f8ff12;
+  --rail:#364149; --knob:#e6eded; --wash-a:#1f4a48; --wash-b:#2f3a63; --wash-c:#3a3029;
+  --lift:0 1px 2px #0000004d,0 18px 40px -14px #000000a8;
+}
+/* Only the anchored animation in foldStudio runs, without the generic dialog entrance. */
+#studio[open] { display:flex; flex-direction:column; animation:none }
+/* Only the card scrolls. Preserve the original page width even if the clock or poem disappears. */
+:root:has(#studio[open]) { overflow-y:hidden }
+:root:has(#studio[open][data-gutter]) { scrollbar-gutter:stable }
+/* The corner that meets the button takes the button's own radius. */
+#studio[data-dock=right] { border-top-right-radius:9px }
+#studio[data-dock=left] { border-top-left-radius:9px }
+#studio::backdrop { background:none; backdrop-filter:none; animation:none }
+
+/* Crossfade the launchers into an unobstructed view. The art, header and scroll position stay put. */
+body[data-view=home] main { transition:opacity .14s .04s }
+body[data-view=home]:has(#tune[aria-expanded=true]) main { opacity:0; transition-delay:0s }
+.g-sample { display:none }
+@media(min-width:1100px) and (min-height:610px) {
+  body[data-view=home] .g-sample {
+    position:fixed; inset:84px auto 23svh 0; pointer-events:none; padding:0 24px;
+    display:flex; flex-direction:column; align-items:center; justify-content:center; gap:clamp(22px,5svh,50px);
+    text-align:center; opacity:0; transition:opacity .13s;
+  }
+  body[data-view=home]:has(#tune[aria-expanded=true]) .g-sample { opacity:1; transition:opacity .2s .09s }
+  .g-time { display:flex; flex-direction:column-reverse; align-items:center; gap:10px }
+  .g-time .clock small { white-space:nowrap; letter-spacing:0 }
+  .g-time:empty,.g-lines:empty,:root[data-placement=off] .g-lines { display:none }
+  .g-lines { display:flex; flex-direction:column; align-items:center; gap:10px; max-width:100%;
+    font:400 22px/1.55 var(--verse-font); letter-spacing:.115em; color:var(--quote) }
+  :root[data-placement=side] .g-lines { flex-direction:row-reverse; align-items:flex-start; gap:18px }
+}
+@media(max-width:1099.98px),(max-height:609.98px) {
+  body[data-view=home]:has(#studio[data-peek]) main { opacity:1 }
+  body[data-view=home] #desk { transition:box-shadow .2s,opacity .14s }
+  body[data-view=home]:has(#tune[aria-expanded=true]) #desk { opacity:0 }
+  body[data-view=home]:has(#studio[data-peek]) #stage { translate:0 -14px }
+}
+
+/* The launcher answers the card: it stays lit while the card is out, and its two knobs trade places.
+   The same glyph in the card's title shows the traded places. */
+#tune { transition:color .2s,background .2s }
+#tune[aria-expanded=true] { color:var(--brand); background:var(--tint) }
+#tune svg { transition:transform .18s var(--ease) }
+#tune:active svg { transform:scale(.88) }
+#tune svg :is(path,circle) { transition:stroke-dasharray .34s var(--ease),transform .34s var(--ease) }
+:is(#tune[aria-expanded=true],#studio-title) svg path:nth-of-type(1) { stroke-dasharray:3.5px 4px 14px }
+:is(#tune[aria-expanded=true],#studio-title) svg path:nth-of-type(2) { stroke-dasharray:6.5px 4px 14px }
+:is(#tune[aria-expanded=true],#studio-title) svg circle:nth-of-type(1) { transform:translateX(-3px) }
+:is(#tune[aria-expanded=true],#studio-title) svg circle:nth-of-type(2) { transform:translateX(3px) }
+@media(prefers-reduced-motion:reduce) {
+  #tune svg,#tune svg :is(path,circle) { transition:none }
+  #tune:active svg { transform:none }
+}
+
+#studio .studio-sheet { display:flex; flex:0 1 auto; flex-direction:column; min-height:0; height:auto; max-height:none }
+#studio .g-head { display:flex; flex:none; align-items:center; gap:4px; height:54px; padding:0 14px 0 34px;
+  background:var(--search-bg); border-bottom:1px solid var(--hair) }
+#studio .g-head h2 { display:flex; align-items:center; gap:12px; margin-right:auto; font:600 15px/1 var(--sans); letter-spacing:.08em }
+#studio .g-head h2 svg { width:20px; height:20px; flex:none; color:var(--muted) }
+#studio .g-quiet { height:32px; padding:0 10px; border-radius:9px; font-size:13px; color:var(--muted); white-space:nowrap }
+#studio .g-quiet .icon { width:15px; height:15px }
+#studio .g-quiet:hover { color:var(--ink); background:var(--tint) }
+#studio [data-shut] { position:relative; flex:none; margin-left:13px; border-radius:9px; color:var(--muted) }
+#studio [data-shut]::before { content:""; position:absolute; left:-9px; top:9px; width:1px; height:14px; background:var(--line) }
+#studio [data-shut]:hover { color:var(--ink) }
+#studio [data-shut]:focus-visible { outline-offset:0 }
+#studio [data-shut] .icon { width:18px; height:18px }
+
+#studio .studio-body { display:grid; flex:0 1 auto; grid-template-columns:repeat(2,minmax(0,1fr)); column-gap:40px; align-content:start;
+  min-height:0; overflow:auto; overscroll-behavior:contain; padding:20px 32px 18px;
+  scrollbar-width:thin; scrollbar-color:color-mix(in srgb,var(--muted) 40%,transparent) transparent;
+  background:linear-gradient(90deg,#0fa3960e,transparent 44% 56%,#6464f00f) }
+#studio .studio-body section { min-width:0; padding:0; border:0 }
+#studio .studio-body h3 { display:flex; align-items:center; gap:0; height:26px; margin:0 0 10px; padding-left:1px; color:var(--ink);
+  font:700 13px/18px var(--sans); letter-spacing:.06em }
+#studio .studio-body h3::before { content:""; display:block; flex:none; width:6px; height:6px; margin-right:9px; border-radius:2px;
+  background:var(--zone,var(--lan)); transform:none }
+#studio .g-verse { --zone:var(--priv) }
+
+#studio #data-notes { width:30px; height:32px; color:var(--muted) }
+#studio #data-notes:hover { color:var(--ink); background:var(--tint) }
+#studio #data-notes svg { width:16px; height:16px }
+#studio .g-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:10px }
+#studio .g-heading h3 { margin:0 }
+#show-poem { padding:4px 2px; height:26px }
+#studio .g-knob { flex:none; display:block; box-sizing:border-box; width:30px; height:18px; padding:2px;
+  background:color-mix(in srgb,var(--muted) 38%,var(--paper)); border-radius:99px; transition:background .18s }
+#studio .g-knob::before { content:""; display:block; width:14px; height:14px; border-radius:50%; background:#fff;
+  box-shadow:0 1px 3px #17213238; transition:transform .2s var(--ease) }
+#studio [aria-checked=true] .g-knob { background:color-mix(in srgb,var(--zone,var(--lan)) 85%,var(--ink)) }
+#studio [aria-checked=true] .g-knob::before { transform:translateX(12px) }
+
+/* These are details from the actual paintings. Each image is embedded just once. */
+#studio .g-scenes { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:14px }
+#studio .g-land { min-width:0 }
+#studio [data-layer] { display:flex; flex-direction:column; gap:10px; width:100%; padding:0; border-radius:10px; color:var(--ink) }
+#studio .g-thumb { position:relative; display:block; width:100%; height:82px; overflow:hidden; border-radius:11px;
+  background:radial-gradient(110% 100% at 4% 7%,#bfebe654,transparent 78%),
+    linear-gradient(160deg,#eef4f5,#f9faf8 57%,#f9f1e8); box-shadow:inset 0 0 0 1px var(--line);
+  transition:transform .2s var(--ease),box-shadow .2s }
+#studio .g-thumb::before { content:""; position:absolute; inset:0; background-repeat:no-repeat; mix-blend-mode:multiply }
+#studio [data-layer=bamboo] .g-thumb::before {
+  background-image:var(--bamboo-art); background-size:395% auto; background-position:left 13%; filter:brightness(.99) }
+#studio [data-layer=pavilion] .g-thumb::before {
+  background-image:var(--pavilion-art); background-size:520% auto; background-position:91% 98%; filter:contrast(1.1) }
+#studio [data-layer=stream] .g-thumb::before {
+  background-image:var(--stream-art); background-size:365% auto; background-position:28% 100%; filter:brightness(.97) }
+#studio .g-name { width:100%; display:flex; justify-content:space-between; align-items:center; padding:0 2px;
+  font:500 13px/20px var(--sans) }
+#studio [data-layer][aria-checked=false] { color:var(--muted) }
+#studio [data-layer][aria-checked=false] .g-thumb { opacity:.72; filter:saturate(.55) }
+#studio [data-layer]:hover .g-thumb { transform:translateY(-2px); box-shadow:inset 0 0 0 1px var(--lan) }
+:root[data-tone=night] #studio .g-thumb { background:linear-gradient(150deg,#273c46,#222d3e 54%,#1d262b) }
+:root[data-tone=night] #studio [data-layer] .g-thumb::before {
+  mix-blend-mode:screen; filter:var(--night-wash) brightness(.92) }
+:root[data-tone=night] #studio [data-layer=bamboo] .g-thumb::before { filter:var(--night-bamboo) }
+#studio .g-row { display:grid; grid-template-columns:34px minmax(0,1fr); align-items:center; gap:10px; min-width:0 }
+#studio .g-row+.g-row,#studio .g-row+.g-rows { margin-top:8px }
+#studio .g-rows { display:grid; gap:8px; padding:0; min-inline-size:0; margin:0; border:0 }
+#studio .g-rows .g-row { margin-top:0 }
+#studio .g-label { color:var(--muted); font-size:13px; line-height:18px; white-space:nowrap }
+#studio .g-seg { display:grid; grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); gap:2px; padding:3px; border-radius:11px; background:var(--well) }
+#studio .g-seg button { min-width:0; min-height:var(--option-height); padding:0 4px; overflow:hidden; border-radius:8px; color:var(--muted);
+  font:400 13px/1 var(--sans); white-space:nowrap }
+#studio .g-seg button:enabled:hover { color:var(--ink) }
+#studio .g-seg button:active { transform:scale(.97) }
+#studio .g-seg button:focus-visible { outline-offset:1px }
+#studio .g-seg [aria-pressed=true],#hours { color:var(--ink); font-weight:600; background:var(--chip); box-shadow:var(--chip-edge) }
+/* The percentage doubles as the reset action for this layer. */
+#studio .g-range { display:flex; gap:5px; align-items:center; padding:4px 0; margin:4px 0 -4px;
+  border-radius:10px; transition:background .16s,box-shadow .16s,opacity .16s }
+#studio .g-range:has(:disabled) { opacity:.45 }
+#studio [data-restore] { flex:none; width:32px; height:30px; font:12px/1 var(--sans); font-variant-numeric:tabular-nums; color:var(--muted) }
+#studio [data-restore]:disabled { opacity:1 }
+#studio [data-restore] .icon { display:none; width:15px; height:15px }
+#studio [data-restore]:enabled:is(:hover,:focus-visible) { background:var(--tint); color:var(--brand) }
+#studio [data-restore]:enabled:is(:hover,:focus-visible) .icon { display:block }
+#studio [data-restore]:enabled:is(:hover,:focus-visible) span { display:none }
+#studio [data-strength] { --fill:.5; flex:1; width:100%; min-width:0; height:30px; margin:0; -webkit-appearance:none; appearance:none; background:none;
+  border-radius:8px; cursor:pointer }
+#studio [data-strength]::-webkit-slider-runnable-track { height:4px; border-radius:2px;
+  background:linear-gradient(to right,transparent calc(7px + (100% - 14px)*var(--fill)),var(--rail) 0),linear-gradient(90deg,var(--lan),var(--priv)) }
+#studio [data-strength]::-moz-range-track { height:4px; border-radius:2px;
+  background:linear-gradient(to right,transparent calc(7px + (100% - 14px)*var(--fill)),var(--rail) 0),linear-gradient(90deg,var(--lan),var(--priv)) }
+#studio [data-strength]::-webkit-slider-thumb { -webkit-appearance:none; width:14px; height:14px; margin-top:-5px; border:1px solid #1c263a24;
+  border-radius:50%; background:var(--knob); box-shadow:0 1px 3px #1e283c38; transition:transform .15s var(--ease) }
+#studio [data-strength]::-moz-range-thumb { box-sizing:border-box; width:14px; height:14px; border:1px solid #1c263a24; border-radius:50%;
+  background:var(--knob); box-shadow:0 1px 3px #1e283c38 }
+#studio [data-strength]:active:not(:disabled)::-webkit-slider-thumb { transform:scale(1.1) }
+#studio [data-strength]:disabled { cursor:not-allowed }
+
+/* Poetry stays in its place on the page. The controls only show choices. */
+#studio .g-rows:disabled { opacity:.66 }
+#studio .g-rows:disabled :is(button,select) { opacity:1; cursor:not-allowed }
+.g-hour,#hour-step { position:relative; display:grid; grid-template-columns:minmax(0,1fr); min-width:0 }
+.g-hour { container-type:inline-size }
+#hours { width:100%; min-width:0; height:var(--option-height); padding:0 14px 0 2px; border:0;
+  font-size:13px; line-height:1; font-variant-numeric:tabular-nums; appearance:none; text-align:center; text-align-last:center }
+#hours option { color:var(--ink); background:var(--raised) }
+#hours:focus-visible { outline-offset:1px }
+#local-font { min-width:0; height:calc(var(--option-height) + 6px); padding:0 13px 0 12px; justify-content:space-between;
+  gap:9px; font:400 13px/1 var(--sans); border-radius:10px; background:var(--chip); box-shadow:var(--chip-edge) }
+#font-value { min-width:0; overflow:hidden; white-space:nowrap; text-overflow:ellipsis }
+:root[data-script=wenkai] #font-value,#font-list #wenkai { font:400 15px/20px var(--wenkai) }
+#local-font::after,#hour-step::after { content:""; flex:none; width:6px; height:6px; border:solid currentColor; border-width:0 1.4px 1.4px 0;
+  transform:translateY(-2px) rotate(45deg); opacity:.75; transition:transform .15s var(--ease) }
+#hour-step::after { position:absolute; right:8px; top:calc(50% - 3px); pointer-events:none }
+@container (max-width:78px) {
+  #hours { font-size:12px; padding:0 12px 0 1px }
+  #hour-step::after { right:5px }
+}
+#studio #local-font[aria-expanded=true] { color:var(--brand);
+  box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--brand) 32%,transparent) }
+#local-font[aria-expanded=true]::after { transform:translateY(1px) rotate(225deg) }
+
+/* A compact, searchable menu aligned to the font field. It does not resize the settings card. */
+#font-picker { position:absolute; inset:auto; z-index:2; margin:0; padding:6px; border:1px solid var(--line);
+  display:flex; flex-direction:column; gap:4px; overflow:hidden; border-radius:13px;
+  background:var(--raised); color:var(--ink); box-shadow:var(--lift); font:400 14px/1.4 var(--sans) }
+#font-picker:popover-open { position:fixed }
+#font-picker[data-up] { transform:translateY(-100%) }
+#font-picker::backdrop { background:transparent; pointer-events:none }
+#font-picker .g-find { display:flex; flex:none; gap:8px; align-items:center; padding:0 4px 0 10px; height:34px;
+  background:var(--well); border-radius:8px }
+#font-picker .g-find:focus-within { box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--priv) 55%,transparent) }
+#font-picker .g-find .icon { color:var(--muted); width:16px; height:16px }
+#font-name { flex:1; min-width:0; font-size:14px; outline:none }
+#font-name::placeholder { color:var(--muted) }
+#font-use { padding:5px 9px; font-weight:600; color:var(--brand); font-size:13px }
+#font-use:hover:not(:disabled) { background:var(--chip) }
+#font-load { flex:none; min-height:34px; font-size:13px; color:var(--brand); background:var(--well) }
+#font-load:hover { background:var(--tint) }
+#font-list { min-height:0; overflow:auto; overscroll-behavior:contain; scrollbar-width:thin }
+#font-list:empty { display:none }
+#font-list button { display:block; position:relative; text-align:left; width:100%; white-space:nowrap; overflow:hidden;
+  text-overflow:ellipsis; padding:7px 29px 7px 10px; font:400 14px/20px var(--sans); border-radius:7px }
+#font-list [aria-selected=true] { color:var(--brand); font-weight:600 }
+#font-list [aria-selected=true]::after { content:""; position:absolute; right:13px; top:50%; width:6px; height:11px;
+  border:solid currentColor; border-width:0 1.6px 1.6px 0; transform:translateY(-60%) rotate(45deg) }
+#font-list button:hover,#font-list:not(:has(button:hover)) [data-active] { background:var(--well); color:var(--brand) }
+#font-list button:focus-visible { outline-offset:-2px }
+#font-empty { text-align:center; font-size:13px; padding:9px; color:var(--muted) }
+
+#studio .studio-body .g-show { display:grid; grid-column:1/-1; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 40px;
+  padding-top:16px; margin-top:18px; border-top:1px solid var(--hair) }
+#studio .g-show .g-row { margin-top:0 }
+
+@media(min-width:700px) and (max-width:800px) {
+  #studio .g-head { padding-left:20px }
+  #studio .studio-body { padding-inline:22px; column-gap:28px }
+  #studio .studio-body .g-show { column-gap:28px }
+  #studio .g-row { grid-template-columns:32px minmax(0,1fr) }
+}
+/* Holding one rail temporarily removes the card without displacing the pointer. */
+#studio :is(.g-head,.g-scene h3,.g-scenes button[data-layer],.g-verse,.g-show) { transition:opacity .16s }
+#studio[data-peek] { border-color:transparent; background:none; -webkit-backdrop-filter:none; backdrop-filter:none; box-shadow:none }
+#studio[data-peek] .studio-body { background:none; scrollbar-color:transparent transparent }
+#studio[data-peek] :is(.g-head,.g-scene h3,[data-layer],.g-range:not(.active),.g-verse,.g-show) { opacity:0 }
+#studio[data-peek] .g-range.active { background:var(--face); box-shadow:0 0 0 7px var(--face),0 0 0 8px var(--line),0 12px 28px -8px #283a5c66 }
+@media(max-width:699.98px) {
+  #studio { --edge:10px; width:min(470px,calc(100% - 20px)); max-height:min(var(--dock-room,100dvh),max(80dvh,320px)) }
+  #studio .g-head { height:52px; padding:0 10px 0 20px }
+  #studio .studio-body { grid-template-columns:minmax(0,1fr); padding:16px clamp(16px,5.5vw,22px) }
+  #studio .studio-body .g-show { grid-template-columns:minmax(0,1fr); margin-top:14px; padding-top:14px }
+  #studio .g-verse { margin-top:14px }
+  #studio .g-thumb { height:clamp(56px,17vw,82px) }
+}
+@media(max-width:360px) {
+  #studio .g-scenes { gap:10px }
+  #studio .g-row { grid-template-columns:28px minmax(0,1fr); gap:6px }
+  #studio .g-seg button { padding-inline:2px }
+  #studio .g-quiet { padding:0 5px }
+  #studio .g-range { gap:2px }
+  #studio .g-head { padding-left:14px }
+}
+@media(pointer:coarse) {
+  #studio { --option-height:34px }
+  #studio #data-notes,#studio #show-poem { min-height:34px }
+  #studio [data-strength],#studio [data-restore] { height:38px }
+  #font-name { font-size:16px }
+  #font-list button { padding-block:9px }
+}
+@media(forced-colors:active) {
+  #studio .g-seg [aria-pressed=true],#hours { outline:2px solid Highlight; outline-offset:-2px }
+  #local-font { border:1px solid ButtonText }
+  #studio .g-knob { outline:1px solid ButtonText }
+  #studio .g-knob::before { background:ButtonText; forced-color-adjust:none }
+  #studio [data-strength] { -webkit-appearance:auto; appearance:auto }
+}

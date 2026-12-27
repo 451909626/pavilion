@@ -1,0 +1,131 @@
+{
+  "version": 1,
+  "sampledAt": 1780315200,
+  "collector": "beacon",
+  "nodes": {
+    "pier": {
+      "ip": "198.51.100.11",
+      "v6": "2001:db8:1::11",
+      "online": true,
+      "os": "linux",
+      "tags": []
+    },
+    "atlas": {
+      "ip": "198.51.100.12",
+      "v6": "2001:db8:1::12",
+      "online": true,
+      "os": "linux",
+      "tags": []
+    },
+    "iris": {
+      "ip": "198.51.100.13",
+      "v6": "2001:db8:1::13",
+      "online": true,
+      "os": "windows",
+      "tags": []
+    },
+    "fern": {
+      "ip": "198.51.100.14",
+      "v6": "2001:db8:1::14",
+      "online": false,
+      "os": "macOS",
+      "tags": []
+    },
+    "beacon": {
+      "ip": "198.51.100.15",
+      "v6": "2001:db8:1::15",
+      "online": true,
+      "os": "linux",
+      "tags": []
+    },
+    "harp": {
+      "ip": "198.51.100.16",
+      "v6": "2001:db8:1::16",
+      "online": true,
+      "os": "linux",
+      "tags": []
+    },
+    "pebble": {
+      "ip": "198.51.100.17",
+      "v6": "2001:db8:1::17",
+      "online": true,
+      "os": "android",
+      "tags": []
+    },
+    "coral": {
+      "ip": "198.51.100.18",
+      "v6": "2001:db8:1::18",
+      "online": true,
+      "os": "iOS",
+      "tags": []
+    }
+  },
+  "services": {
+    "console": {
+      "ip": "203.0.113.21",
+      "v6": "2001:db8:2::21",
+      "owner": "beacon",
+      "state": "ok",
+      "route4": [
+        "beacon"
+      ],
+      "route6": [
+        "beacon"
+      ]
+    },
+    "notes": {
+      "ip": "203.0.113.23",
+      "v6": "2001:db8:2::23",
+      "owner": "harp",
+      "state": "ok",
+      "route4": [
+        "harp"
+      ],
+      "route6": [
+        "harp"
+      ]
+    },
+    "metrics": {
+      "ip": "203.0.113.25",
+      "v6": "2001:db8:2::25",
+      "owner": "beacon",
+      "state": "ok",
+      "route4": [
+        "beacon"
+      ],
+      "route6": [
+        "beacon"
+      ]
+    }
+  },
+  "sources": {
+    "beacon": {
+      "at": 1780315200,
+      "peers": {
+        "pier": "direct",
+        "iris": "direct",
+        "harp": "direct",
+        "pebble": "derp"
+      }
+    },
+    "pier": {
+      "at": 1780315200,
+      "peers": {
+        "beacon": "direct",
+        "atlas": "direct",
+        "coral": "direct"
+      }
+    },
+    "harp": {
+      "at": 1780315200,
+      "peers": {
+        "beacon": "direct",
+        "atlas": "direct",
+        "iris": "direct"
+      }
+    }
+  },
+  "pending": [],
+  "exitOptions": 0,
+  "subnetRoutes": []
+}

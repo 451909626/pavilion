@@ -1,0 +1,53 @@
+{
+  "id": "example",
+  "title": "我的网络",
+  "demo": true,
+  "suffix": "harbor.example",
+  "sites": [
+    {"id": "home", "name": "家", "icon": "house", "side": "left"},
+    {"id": "workshop", "name": "工作室", "icon": "desktop", "side": "left"},
+    {"id": "cloud", "name": "云端", "icon": "cloud", "side": "right"},
+    {"id": "travel", "name": "随身设备", "icon": "phone", "side": "right"}
+  ],
+  "devices": [
+    {"id": "pier", "name": "家庭网关", "icon": "router", "site": "home", "mode": "both", "lan": "192.0.2.1"},
+    {"id": "atlas", "name": "存储服务器", "icon": "server", "site": "home", "mode": "both", "lan": "192.0.2.10"},
+    {"id": "iris", "name": "设计工作站", "icon": "desktop", "site": "workshop", "mode": "both"},
+    {"id": "fern", "name": "笔记本", "icon": "laptop", "site": "workshop", "mode": "both"},
+    {"id": "beacon", "name": "边缘主机", "icon": "cloud", "site": "cloud", "mode": "both"},
+    {"id": "harp", "name": "应用服务器", "icon": "server", "site": "cloud", "mode": "both"},
+    {"id": "pebble", "name": "手机", "icon": "phone", "site": "travel", "mode": "outbound", "access": "单向代理"},
+    {"id": "coral", "name": "平板", "icon": "tablet", "site": "travel", "mode": "outbound", "access": "单向代理"}
+  ],
+  "services": [
+    {
+      "id": "storage", "name": "文件中心", "scope": "lan", "icon": "folder", "host": "atlas",
+      "url": "https://files.lan.example/", "pinned": true, "description": "家庭共享目录和备份管理。"
+    },
+    {
+      "id": "console", "name": "开发环境", "scope": "private", "icon": "terminal", "host": "beacon",
+      "url": "https://console.harbor.example/", "tracked": true, "pinned": true, "description": "通过私域网关进入开发环境。",
+      "steps": [
+        {"name": "HTTPS 入口", "detail": "按服务名称转发。", "device": "beacon"},
+        {"name": "应用容器", "detail": "内网连接到编辑器。", "device": "harp"}
+      ]
+    },
+    {
+      "id": "gateway", "name": "路由管理", "scope": "lan", "icon": "router", "host": "pier",
+      "url": "http://192.0.2.1/", "pinned": true, "description": "家庭网关的局域网管理界面。"
+    },
+    {
+      "id": "notes", "name": "知识库", "scope": "private", "icon": "book", "host": "harp",
+      "url": "https://notes.harbor.example/", "tracked": true, "description": "笔记和技术文档。"
+    },
+    {
+      "id": "lights", "name": "智能家居", "scope": "lan", "icon": "house", "host": "atlas",
+      "url": "https://home.lan.example/", "description": "家中的灯光和传感器。"
+    },
+    {
+      "id": "metrics", "name": "运行监控", "scope": "private", "icon": "pulse", "host": "beacon",
+      "url": "https://metrics.harbor.example/", "tracked": true, "description": "主机指标和资源使用情况。"
+    }
+  ],
+  "links": [{"from": "beacon", "to": "harp", "label": "云内私网"}]
+}

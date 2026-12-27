@@ -1,0 +1,32 @@
+{
+  "version": 1,
+  "id": "my-network",
+  "title": "我的网络",
+  "services": [
+    {
+      "id": "nas",
+      "name": "文件中心",
+      "scope": "lan",
+      "url": "https://nas.home.example:5001/",
+      "icon": "folder",
+      "pinned": true
+    },
+    {
+      "id": "dev",
+      "name": "开发环境",
+      "scope": "private",
+      "url": "https://dev.example/console/",
+      "icon": "terminal"
+    }
+  ],
+  "appearance": {
+    "garden": {
+      "tone": "auto",
+      "clock": "h24",
+      "layers": {"bamboo": true, "pavilion": true, "stream": false},
+      "levels": {"bamboo": 46, "pavilion": 64, "stream": 84},
+      "showPoem": false,
+      "frequency": "daily"
+    }
+  }
+}

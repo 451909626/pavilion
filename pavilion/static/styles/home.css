@@ -1,0 +1,149 @@
+/* The stage overlays the scroll: time and title on the left, an inscription on the right. */
+#stage { --head-h:74px; position:relative; display:flex; flex-direction:column; justify-content:flex-end;
+  min-height:calc(var(--scene-h) - var(--head-h) - 22px); padding:4px 0 50px;
+  /* Where the pavilion and its tree begin, measured from the right edge of the scene. On wide scrolls the
+     inscription stands left of the tree; on tall ones it stands left of the eaves, above the branches. */
+  --roof:calc(max((min(100vw,2000px) + var(--bleed)*2)*.275,var(--scene-h)*.678) - var(--bleed));
+  --edge:calc(max(0px,(100vw - 1180px)/2) + var(--pad) - max(0px,(100vw - 2000px)/2));
+  --verse-right:clamp(0px,calc(var(--roof) + 16px - var(--edge)),30cqw);
+  --verse-space:100px; --text-room:calc(100cqw - var(--verse-right) - var(--verse-space)) }
+#almanac,#mast { min-width:0 }
+#mast { order:2 }
+#verse { position:absolute; top:2px; right:var(--verse-right); display:flex; align-items:flex-end; gap:10px }
+body[data-view=sub] #stage { display:block; min-height:0; padding:0 }
+body[data-view=sub] :is(#almanac,#verse),:root[data-off~=verse] #verse,#almanac:empty { display:none }
+:root[data-canvas=off] body[data-view=home] #stage { --verse-right:0px; min-height:0; padding:22px 0 34px }
+:root[data-canvas=off] #verse { top:20px }
+:root[data-off~=verse] #stage { --text-room:100cqw }
+.when { display:flex; align-items:center; flex-wrap:wrap; gap:6px 12px; color:var(--muted); font-size:13px; letter-spacing:.1em }
+.shichen { padding:3px 5px 3px 7px; font:600 12px/1.2 var(--serif); letter-spacing:.16em; color:#fff6e6; background:var(--seal); border-radius:3px; cursor:default }
+.lunar { font-family:var(--serif) }
+.lunar::before { content:"·"; margin-right:12px; opacity:.6 }
+.when>.lunar:first-child::before,.shichen+.lunar::before { content:none }
+.clock { display:block; margin:6px 0 2px -3px; font:200 clamp(46px,6.4cqw,76px)/1.04 var(--sans); letter-spacing:.01em; font-variant-numeric:tabular-nums lining-nums;
+  text-shadow:0 0 24px var(--paper),0 0 4px var(--paper) }
+.clock i { font-style:normal; margin:0 .02em; position:relative; top:-.06em; animation:tick 2s steps(1) infinite }
+.clock small { margin-left:10px; font:500 13px var(--serif); letter-spacing:.2em; color:var(--muted) }
+@keyframes tick { 50% { opacity:.35 } }
+.hero-text { overflow-wrap:anywhere; text-shadow:0 0 14px var(--paper),0 0 3px var(--paper) }
+.hero-text h1 { max-width:var(--text-room); font-size:clamp(22px,2.7cqw,29px); letter-spacing:.1em; margin-top:8px }
+:root[data-off~=shichen][data-off~=calendar] .hero-text h1 { margin-top:0 }
+:root[data-clock=off] .hero-text { max-width:var(--text-room) }
+:root[data-clock=off] .hero-text h1 { font-size:clamp(30px,4.4cqw,48px) }
+.lead { margin-top:10px; max-width:min(34em,var(--text-room)); font-size:14px; line-height:1.8 }
+.stats { display:flex; flex-wrap:wrap; gap:6px 0; margin-top:12px; font-size:13px; color:var(--muted) }
+.stats a { display:inline-flex; align-items:baseline; gap:5px; padding-right:16px; margin-right:16px; border-right:1px solid var(--line) }
+.stats a:last-child { border:0; margin:0 }
+.stats strong { font:600 19px/1 var(--serif); color:var(--ink); font-variant-numeric:tabular-nums lining-nums; transition:color .2s }
+.stats a:hover strong { color:var(--brand) }
+.summary { margin-top:11px; display:inline-flex; gap:8px; align-items:center; font-size:12px; color:var(--muted); padding:4px 10px 4px 9px; margin-left:-9px;
+  border-radius:99px; transition:background .2s,color .2s; text-shadow:none }
+.summary:hover { background:var(--tint) }
+.summary .icon { width:14px; height:14px; margin-left:1px; transition:transform .25s var(--ease) }
+.summary:hover .icon { transform:translateX(3px) }
+
+/* The inscription: columns read right to left, signed with a seal that turns the page. */
+.lines { display:flex; flex-direction:row-reverse; gap:9px; font:500 clamp(13px,calc(var(--scene-h)*.045),18px)/1.2 var(--kai); letter-spacing:.3em; color:var(--ink); opacity:.84;
+  text-shadow:0 0 12px var(--paper),0 0 3px var(--paper) }
+.lines span { writing-mode:vertical-rl; white-space:nowrap }
+.lines span+span { margin-top:1.3em }
+.lines.fresh span { animation:ink .9s var(--ease) backwards }
+.lines.fresh span+span { animation-delay:.22s }
+@keyframes ink { from { opacity:0; filter:blur(5px); clip-path:inset(0 0 100% 0) } to { opacity:1; filter:blur(0); clip-path:inset(0 0 -10% 0) } }
+.seal { width:25px; height:25px; flex:none; margin-bottom:2px; border-radius:4px; background:var(--seal); color:#fff6e6; font:600 10px/1 var(--serif);
+  box-shadow:inset 0 0 0 1.5px #fff6e655,0 2px 6px -3px var(--seal); transform:rotate(-3deg) }
+.seal span { writing-mode:vertical-rl; letter-spacing:.06em }
+.seal:hover { color:#fff6e6; transform:rotate(3deg) scale(1.08) }
+.seal:active { transform:scale(.92) }
+
+.count { font-variant-numeric:tabular-nums }
+.cards { display:grid; gap:14px; grid-template-columns:repeat(3,minmax(0,1fr)) }
+.shortcut { position:relative; padding:17px 17px 10px; min-width:0; overflow:hidden; isolation:isolate;
+  transition:border-color .25s,box-shadow .25s,transform .25s var(--ease) }
+/* A wash of the accent ink pools in the corner on approach. */
+.shortcut::before { content:""; position:absolute; z-index:-1; right:-30%; bottom:-70%; width:90%; aspect-ratio:1; border-radius:50%;
+  background:radial-gradient(closest-side,color-mix(in srgb,var(--brand) 20%,transparent),transparent); opacity:0; transform:scale(.6);
+  transition:opacity .45s,transform .6s var(--ease) }
+.shortcut:hover,.shortcut:focus-within { border-color:color-mix(in srgb,var(--brand) 42%,var(--line)); transform:translateY(-2px);
+  box-shadow:0 1px 1px #2a25180a,0 18px 30px -20px #2a251888 }
+.shortcut:hover::before,.shortcut:focus-within::before { opacity:1; transform:none }
+.shortcut:hover .mark { border-radius:50%; transform:rotate(-6deg) scale(1.06) }
+.launch { display:flex; width:100%; gap:13px; align-items:center; justify-content:flex-start; padding-right:22px; text-align:left }
+.launch:hover { color:inherit }
+.launch::after { content:""; position:absolute; inset:0; border-radius:11px }
+.launch:focus-visible { outline:0 }
+.launch:focus-visible::after { outline:2px solid var(--brand); outline-offset:-3px }
+.card-name { min-width:0 }
+.card-name strong,.card-name code,.origin { display:block; text-overflow:ellipsis; white-space:nowrap; overflow:hidden }
+.card-name strong { font:600 16.5px/1.4 var(--serif); letter-spacing:.03em }
+.card-name code { margin-top:3px; font-size:11.5px; color:var(--muted) }
+.star,.more { position:relative; z-index:1; width:29px; height:29px; color:var(--muted); flex:none }
+.star { position:absolute; top:11px; right:10px; opacity:.5; transition:opacity .2s,color .2s,background .2s,transform .2s var(--ease) }
+.shortcut:hover .star,.star:focus-visible,.star[aria-pressed=true] { opacity:1 }
+.star .icon { width:15px; height:15px }
+/* A starred entry carries a collector's seal. */
+.star[aria-pressed=true] { width:24px; height:24px; top:13px; right:13px; color:#fff6e6; background:var(--seal); border-radius:5px; transform:rotate(-4deg);
+  box-shadow:inset 0 0 0 1.5px #fff6e64d,0 3px 8px -4px var(--seal) }
+.star[aria-pressed=true] .icon { width:12px; height:12px; fill:currentColor; stroke-width:1 }
+.star[aria-pressed=true]:hover { color:#fff6e6; background:var(--seal); transform:rotate(2deg) scale(1.08) }
+.star.stamp { animation:stamp .5s var(--ease) }
+@keyframes stamp { 0% { transform:rotate(-16deg) scale(2); opacity:0 } 55% { transform:rotate(-4deg) scale(.88); opacity:1 } 100% { transform:rotate(-4deg) scale(1) } }
+.more { margin-right:-5px }
+.more .icon { width:16px; height:16px }
+.star:hover,.more:hover { color:var(--brand); background:var(--tint) }
+.card-foot { display:flex; gap:9px; margin-top:14px; padding-top:8px; align-items:center; color:var(--muted); font-size:12px; border-top:1px dashed var(--hair) }
+.origin { margin-right:auto; border-left:1px solid var(--line); padding-left:9px; font-size:12px; line-height:1.2 }
+.scope { display:inline-flex; align-items:center; gap:4px; white-space:nowrap }
+.scope .icon { width:13px; height:13px }
+main.enter .cards .shortcut { animation:rise .55s var(--ease) backwards; animation-delay:calc(.12s + var(--n,8)*.035s) }
+.shortcut:nth-child(1) { --n:0 } .shortcut:nth-child(2) { --n:1 } .shortcut:nth-child(3) { --n:2 } .shortcut:nth-child(4) { --n:3 }
+.shortcut:nth-child(5) { --n:4 } .shortcut:nth-child(6) { --n:5 } .shortcut:nth-child(7) { --n:6 } .shortcut:nth-child(8) { --n:7 }
+:root[data-density=compact] .cards { grid-template-columns:repeat(4,minmax(0,1fr)); gap:10px }
+:root[data-density=compact] .shortcut { padding:12px 13px 7px }
+:root[data-density=compact] .card-foot { margin-top:9px; padding-top:6px }
+:root[data-density=compact] .mark { width:36px; height:36px }
+:root[data-density=compact] .card-name strong { font-size:15px }
+:root[data-density=compact] .section { margin:20px 0 10px }
+:root[data-density=compact] .pair-row,:root[data-density=compact] .address { padding:9px 0 }
+:root[data-density=compact] { --scene-h:clamp(300px,40vh,420px) }
+:root[data-density=compact][data-canvas=s] { --scene-h:clamp(246px,30vh,310px) }
+:root[data-density=compact][data-canvas=l] { --scene-h:clamp(360px,54vh,580px) }
+:root[data-canvas=s] .clock,:root[data-density=compact] .clock { font-size:clamp(40px,4.8cqw,56px) }
+:root[data-canvas=s] #stage { padding-bottom:38px }
+@container(max-width:900px) {
+  .when { max-width:var(--text-room) }
+  .cards,:root[data-density=compact] .cards { grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
+  :root[data-density=compact] .cards { grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px }
+}
+@container(max-width:735px) {
+  #stage { --head-h:112px }
+}
+@container(max-width:640px) {
+  :root[data-density=compact] .cards { grid-template-columns:repeat(2,minmax(0,1fr)) }
+}
+@container(max-width:550px) {
+  #stage { padding-bottom:44px; --verse-space:70px; --verse-right:clamp(70px,25cqw,120px) }
+  #verse { top:-2px; gap:5px }
+  :root[data-canvas=off] #verse { top:14px }
+  .lines { font-size:13px; gap:5px; letter-spacing:.16em }
+  .seal { width:21px; height:21px; font-size:9px }
+  .when { font-size:12px; gap:4px 8px; letter-spacing:.06em }
+  /* On a phone the title sits in front of the pavilion. A patch of mist keeps it readable. */
+  .hero-text { position:relative; isolation:isolate; width:fit-content; max-width:100% }
+  .hero-text::before { content:""; position:absolute; z-index:-1; inset:-10px min(0px,calc(1px - var(--pad))) -16px -40px; opacity:.8;
+    background:radial-gradient(closest-side,var(--paper) 40%,transparent) }
+  .lunar::before { margin-right:8px }
+  .stats { font-size:12px }
+  .stats a { padding-right:10px; margin-right:10px }
+  .stats strong { font-size:17px }
+  .summary { font-size:11.5px }
+  .cards { grid-template-columns:1fr; gap:10px }
+  .shortcut { padding:14px 15px 8px }
+  .card-foot { margin-top:10px }
+  :root[data-density=compact] .card-foot { display:contents }
+  :root[data-density=compact] .card-foot :is(.scope,.origin) { display:none }
+  :root[data-density=compact] .shortcut { padding:12px 11px }
+  :root[data-density=compact] .launch { padding-right:28px }
+  :root[data-density=compact] .star { top:3px; right:6px }
+  :root[data-density=compact] .more { position:absolute; bottom:2px; right:6px; margin:0 }
+}

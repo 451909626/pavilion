@@ -1,0 +1,39 @@
+.manage { padding:6px 11px; color:var(--brand); background:var(--tint); font-weight:600; border-radius:99px }
+.manage:hover { background:color-mix(in srgb,var(--brand) 22%,var(--paper)) }
+/* First run: an invitation, with faint slips where the entries will sit. */
+.welcome { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr); gap:34px; align-items:center; padding:38px 40px;
+  border:1px dashed color-mix(in srgb,var(--brand) 36%,var(--line)); border-radius:16px; background:color-mix(in srgb,var(--raised) 55%,transparent) }
+.eyebrow { font:500 13px var(--kai); letter-spacing:.5em; color:var(--seal) }
+.welcome h2 { margin:10px 0 9px; font-size:clamp(21px,2.6cqw,27px); letter-spacing:.06em }
+.welcome p { line-height:1.8 }
+.welcome .actions { margin:20px 0 16px }
+.ghosts { list-style:none; padding:0; display:grid; gap:11px }
+.ghosts li { display:flex; align-items:center; gap:12px; padding:12px 14px; border:1px dashed var(--line); border-radius:11px; color:var(--muted);
+  font:500 15px var(--serif); letter-spacing:.06em; background:color-mix(in srgb,var(--raised) 70%,transparent); animation:hover-slip 7s ease-in-out infinite alternate }
+.ghosts li:nth-child(2) { margin-left:26px; animation-delay:-2.4s }
+.ghosts li:nth-child(3) { margin-left:8px; animation-delay:-4.6s; opacity:.72 }
+.ghosts .mark { width:36px; height:36px; opacity:.8 }
+@keyframes hover-slip { from { transform:translateY(-3px) } to { transform:translateY(4px) } }
+body[data-blank] :is(.toolbar,#nav,#sync),body[data-blank] header .tools::before { display:none }
+.form-fields { display:grid; gap:13px; margin-top:20px }
+.form-fields label { display:grid; gap:6px; font-size:13px; color:var(--muted) }
+.form-fields input,.form-fields select { width:100%; min-width:0; border:1px solid var(--line); padding:10px 12px; border-radius:9px;
+  color:var(--ink); background:var(--paper); font-size:15px; transition:border-color .2s,box-shadow .2s }
+.form-fields input:focus,.form-fields select:focus { outline:0; border-color:var(--brand); box-shadow:0 0 0 3px var(--tint) }
+.edit-list { margin:17px 0 0; max-height:230px; overflow:auto }
+.edit-row { display:flex; gap:10px; justify-content:space-between; align-items:center; padding:10px 2px; border-bottom:1px solid var(--hair) }
+.edit-row button { flex:none }
+#edit-error:empty { display:none }
+@container(max-width:735px) {
+  .welcome { grid-template-columns:1fr; padding:28px 22px; gap:22px }
+  .ghosts { grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px }
+  .ghosts li,.ghosts li:nth-child(n) { margin:0; padding:10px; flex-direction:column; gap:6px; font-size:13px; text-align:center }
+}
+@container(max-width:440px) {
+  :root[data-density=compact] .cards { grid-template-columns:1fr }
+  :root[data-density=compact] .launch { padding-right:64px }
+  :root[data-density=compact] :is(.star,.more) { top:50%; bottom:auto; translate:0 -50% }
+  :root[data-density=compact] .star { right:42px }
+  #sync:has(.manage) .status { display:none }
+  .welcome { padding:24px 16px }
+}

@@ -1,0 +1,213 @@
+/* The scroll behind the page. Big layers only ever translate, so they stay on the compositor. */
+:root { --scene-h:clamp(330px,46vh,480px);
+  --sky-a:#d7e4e1; --sky-b:#efe8d6; --m-far:#6b8a87; --m-mid:#36534c; --m-near:#2c463f; --bank:#9fb19a; --water:#eef4f1; --rill:#3d6a66;
+  --rock:#46544f; --roof:#232d2a; --pillar:#a23a27; --timber:#3b332b; --bamboo:#1f4337; --bamboo-far:#6c8f7e; --orb:#d9583c; --halo:#f2b48d;
+  --mist:#f6f2e8; --leaf:#3d6e58; --leaf-far:#587f6c; --petal:#3d6e58; --snow:#fffdf8; --glow:0; --star:0; --figure:#26302c }
+:root[data-canvas=s] { --scene-h:clamp(262px,34vh,348px) }
+:root[data-canvas=l] { --scene-h:clamp(400px,62vh,660px) }
+:root[data-tone=dawn] { --sky-a:#dcd9e8; --sky-b:#f7dccb; --m-far:#8a89a6; --m-mid:#555a74; --m-near:#3f4660; --bank:#b4b3a6; --water:#fbeee8; --rill:#5d5f7c;
+  --rock:#4b4c5c; --roof:#2a2b3a; --orb:#ef8b63; --halo:#f9c3a0; --mist:#f8f1ec; --bamboo:#2a4a47; --bamboo-far:#7f9795; --figure:#2c2d3c }
+:root[data-tone=dusk] { --sky-a:#cdb3ad; --sky-b:#f3c591; --m-far:#8d6f79; --m-mid:#5b4452; --m-near:#44323a; --bank:#b59c75; --water:#f8ddb4; --rill:#6f4c43;
+  --rock:#4c3a35; --roof:#2b211e; --pillar:#8e2f1c; --orb:#e15f2c; --halo:#f6a45f; --mist:#f4e3c8; --bamboo:#2b3a2a; --bamboo-far:#7c8262; --glow:.5; --figure:#2e241f }
+:root[data-tone=night] { --sky-a:#0c1215; --sky-b:#1d2d38; --m-far:#34495a; --m-mid:#0b1114; --m-near:#080c0e; --bank:#1b2a2c; --water:#2b4052; --rill:#9bb8cc;
+  --rock:#090d0f; --roof:#050708; --pillar:#6a281d; --timber:#0c0d0d; --bamboo:#081210; --bamboo-far:#1d302d; --orb:#f4edd3; --halo:#b9c9d6;
+  --mist:#22323c; --snow:#c9d6df; --glow:1; --star:.85; --figure:#060809 }
+:root[data-season=spring] { --petal:#e79aae; --leaf:#5f8f62; --leaf-far:#7da07c }
+:root[data-season=autumn] { --petal:#cf6a36; --leaf:#c67f33; --leaf-far:#a9793f }
+:root[data-season=winter] { --petal:var(--snow); --leaf:#6b7f76; --leaf-far:#8a9993; --bank:#c9cfc8 }
+:root[data-season=winter][data-tone=night] { --bank:#2a3a40 }
+:root[data-season=autumn][data-tone=night],:root[data-season=spring][data-tone=night] { --leaf-far:#2a3a34 }
+
+#scene { position:absolute; inset:0 0 auto; height:var(--scene-h); max-width:2000px; margin:0 auto; overflow:hidden; pointer-events:none; contain:strict;
+  -webkit-mask-image:linear-gradient(#000 72%,transparent); mask-image:linear-gradient(#000 72%,transparent); --px:0; --py:0; --tempo:1 }
+:root[data-canvas=off] #scene { display:none }
+:root[data-motion=lively] #scene { --tempo:.62 }
+body[data-view=sub] { --scene-h:178px }
+body[data-view=sub] #scene :is(.ly-ground,.ly-fx,.ly-float,.ly-right,.ly-bamboo,.haze.b,.drift,.glints,.flock) { display:none }
+body[data-view=sub] #scene :is(.ly-far,.ly-mid) { top:-30px; bottom:-90px; opacity:.5 }
+body[data-view=sub] #scene :is(.orb,.stars) { display:none }
+.sky { position:absolute; inset:0; background:linear-gradient(var(--sky-a),var(--sky-b) 58%,transparent 94%); opacity:.9; transition:opacity .8s }
+.ly { position:absolute; inset:0 calc(var(--bleed)*-1); transition:transform 1.4s var(--ease); animation:unroll 1.5s var(--ease) backwards }
+.ly svg { display:block; width:100%; height:100%; overflow:hidden }
+.ly-far { transform:translate3d(calc(var(--px)*-5px),calc(var(--py)*-2px),0) }
+.ly-mid { transform:translate3d(calc(var(--px)*-11px),calc(var(--py)*-3px),0); animation-delay:.08s }
+.ly-ground,.ly-fx,.ly-float { transform:translate3d(calc(var(--px)*-19px),calc(var(--py)*-5px),0); animation-delay:.16s }
+.ly-right { transform:translate3d(calc(var(--px)*-27px),calc(var(--py)*-7px),0); animation-delay:.24s }
+.ly-bamboo { transform:translate3d(calc(var(--px)*-40px),calc(var(--py)*-9px),0); animation-delay:.32s }
+@keyframes unroll { from { opacity:0; clip-path:inset(0 0 0 40%) } to { opacity:1; clip-path:inset(0) } }
+
+.w-far { stop-color:var(--m-far) } .w-far.a { stop-opacity:.66 } .w-far.m { stop-opacity:.3 } .w-far.b { stop-opacity:0 }
+.w-low { stop-color:var(--m-mid) } .w-low.a { stop-opacity:.5 } .w-low.m { stop-opacity:.22 } .w-low.b { stop-opacity:0 }
+.w-mid { stop-color:var(--m-mid) } .w-mid.a { stop-opacity:.9 } .w-mid.m { stop-opacity:.46 } .w-mid.b { stop-opacity:0 }
+.w-near { stop-color:var(--m-near) } .w-near.a { stop-opacity:.82 } .w-near.m { stop-opacity:.44 } .w-near.b { stop-opacity:0 }
+.w-bank { stop-color:var(--bank) } .w-bank.a { stop-opacity:0 } .w-bank.m { stop-opacity:.5 } .w-bank.b { stop-opacity:.66 }
+.w-rock { stop-color:var(--rock) } .w-rock.a { stop-opacity:.94 } .w-rock.m { stop-opacity:.8 } .w-rock.b { stop-opacity:.5 }
+.w-roof { stop-color:var(--roof) } .w-roof.a { stop-opacity:1 } .w-roof.m { stop-opacity:.97 } .w-roof.b { stop-opacity:.88 }
+.w-halo { stop-color:var(--halo) } .w-halo.a { stop-opacity:.55 } .w-halo.b { stop-opacity:0 }
+.w-lamp { stop-color:#ffc26b } .w-lamp.a { stop-opacity:.85 } .w-lamp.b { stop-opacity:0 }
+.w-blot { stop-color:var(--m-mid) } .w-blot.a { stop-opacity:.34 } .w-blot.b { stop-opacity:0 }
+
+.range path:not(:first-child) { fill:none; stroke-linecap:round; stroke-linejoin:round }
+.range.far { color:var(--m-far) } .range.low,.range.mid { color:var(--m-mid) } .range.near { color:var(--m-near) }
+.rim { stroke:currentColor; stroke-width:1.2; opacity:.42 }
+.cun { stroke:currentColor; stroke-width:1.1; opacity:.3 }
+.moss { stroke:currentColor; stroke-width:2.4; opacity:.5 }
+.range.far .rim { opacity:.3 } .range.far .cun { opacity:.16 } .range.far .moss { opacity:.22; stroke-width:1.8 }
+.range.low .rim { opacity:.26 } .range.low .cun { opacity:.14 } .range.low .moss { opacity:.24 }
+.range.near .moss { stroke-width:3; opacity:.62 }
+.snow { fill:var(--snow); opacity:0; transition:opacity .8s }
+.snow.cap { fill:none; stroke:var(--snow); stroke-width:3.4; transform:translateY(2px) }
+.snow.flake { fill:none; stroke:var(--snow); stroke-width:5.5; stroke-linecap:round }
+:root[data-season=winter] .snow { opacity:.86 }
+:root[data-season=winter] .snow.cap { opacity:.62 }
+:root[data-season=winter] .range:is(.far,.low) .snow { opacity:.4 }
+.stars { fill:none; stroke:#fdf6dd; stroke-width:2; stroke-linecap:round; opacity:var(--star); transition:opacity .8s }
+.sun { fill:var(--orb); opacity:.86 }
+.moon { fill:var(--orb); display:none; transform-box:fill-box; transform-origin:center; filter:drop-shadow(0 0 10px #f4edd380) }
+.moon.waning { transform:scaleX(-1) }
+:root[data-tone=night] .sun { display:none }
+:root[data-tone=night] .moon { display:inline }
+.orb { transition:transform 1.2s var(--ease) }
+:root[data-tone=dawn] .orb { transform:translate(-92px,42px) }
+:root[data-tone=dusk] .orb { transform:translate(-10px,56px) }
+:root[data-tone=night] .orb { transform:translate(-34px,-38px) }
+@media(max-width:939px) {
+  :root[data-tone=dawn] .orb { transform:translate(-18px,32px) }
+  :root[data-tone=night] .orb { transform:translate(-12px,-20px) }
+}
+
+.haze { position:absolute; left:-30%; width:160%; pointer-events:none; transition:opacity .8s }
+.haze.a { top:40%; height:36%; opacity:.9; animation:waft calc(74s*var(--tempo)) ease-in-out infinite alternate;
+  background:radial-gradient(closest-side,var(--mist),transparent) 4% 40%/34% 62% no-repeat,radial-gradient(closest-side,var(--mist),transparent) 44% 70%/40% 70% no-repeat,
+    radial-gradient(closest-side,var(--mist),transparent) 84% 30%/36% 56% no-repeat,radial-gradient(closest-side,var(--mist),transparent) 64% 10%/22% 44% no-repeat }
+.haze.b { top:66%; height:34%; opacity:.6; animation:waft calc(96s*var(--tempo)) ease-in-out infinite alternate-reverse;
+  background:radial-gradient(closest-side,var(--mist),transparent) 14% 60%/30% 60% no-repeat,radial-gradient(closest-side,var(--mist),transparent) 58% 40%/28% 50% no-repeat,
+    radial-gradient(closest-side,var(--mist),transparent) 92% 70%/32% 70% no-repeat }
+@keyframes waft { from { transform:translate3d(-7%,0,0) } to { transform:translate3d(9%,0,0) } }
+:root[data-off~=mist] .haze { opacity:0 }
+:root[data-off~=mist] .haze.a { opacity:.25 }
+
+.copse { fill:none; stroke:var(--leaf-far); stroke-width:7; stroke-linecap:round; opacity:.46 }
+.copse.tint { stroke:var(--petal); stroke-width:5; opacity:.6 }
+:root[data-season=summer] .copse.tint,:root[data-season=winter] .copse.tint { stroke:var(--snow); opacity:0 }
+:root[data-season=winter] .copse.tint { opacity:.7 }
+.trunk { fill:none; stroke:var(--m-near); stroke-width:1.2; opacity:.5 }
+.water { fill:var(--water); opacity:.8 }
+.shore { fill:none; stroke:var(--rill); stroke-width:1.3; stroke-linecap:round; opacity:.5; stroke-dasharray:46 7 110 12 24 16 70 5 }
+.shore.b { stroke-dasharray:90 10 30 14 130 6 50 18; opacity:.42 }
+.tuft { fill:none; stroke:var(--bamboo); stroke-width:1.2; stroke-linecap:round; opacity:.6 }
+.stone path:first-child,.stair { fill:var(--rock); opacity:.82 }
+.crack { fill:none; stroke:var(--paper); stroke-width:1; opacity:.28; stroke-linecap:round }
+.sage { fill:var(--figure); opacity:.84 }
+.sage.red path:first-child { fill:var(--pillar) }
+.sage.blue path:first-child { fill:var(--m-far) }
+.sage .knot { stroke:var(--figure); stroke-width:1.6; stroke-linecap:round }
+.foot { fill:var(--bank); opacity:.5 }
+.orchid path:first-child { fill:var(--bamboo); opacity:.86 }
+.orchid .stem { fill:none; stroke:var(--bamboo); stroke-width:1.1 }
+.orchid .bloom { fill:#d9cf8a; stroke:var(--bamboo); stroke-width:.5 }
+
+/* Drifting sprites. Their course comes from scene.js as transform keyframes. */
+.ly-float i { position:absolute; left:0; top:0; opacity:0; will-change:transform }
+.streak { width:30px; height:1.6px; margin:-1px 0 0 -15px; border-radius:2px; background:var(--rill) }
+.cup { width:44px; height:20px; margin:-10px 0 0 -22px }
+.goose { width:34px; height:24px; margin:-17px 0 0 -17px }
+.ly-float b,.ly-float svg { display:block; width:100%; height:100%; overflow:visible }
+.ly-float .bob { animation:bob 3.6s ease-in-out infinite alternate; transition:opacity .5s,transform .7s var(--ease) }
+.ly-float i:nth-child(even) .bob { animation-duration:4.3s; animation-direction:alternate-reverse }
+.cup.taken .bob { opacity:0; transform:translateY(-26px) scale(1.25); animation:none }
+:root[data-motion=gentle] .cup:nth-last-child(-n+2),:root[data-motion=still] .cup:nth-last-child(-n+2),:root[data-off~=cups] .cup { display:none }
+@keyframes bob { from { transform:rotate(-3.5deg) translateY(-.6px) } to { transform:rotate(3.5deg) translateY(.8px) } }
+.cup .wake,.goose .wake { fill:none; stroke:var(--rill); stroke-width:.9; opacity:.34 }
+.cup .bowl { fill:#2c1712; stroke:#170c09; stroke-width:.8 }
+.cup .ear { fill:#2c1712 }
+.cup .wine { fill:#b1402a }
+.cup .glint { fill:none; stroke:#f6c9a2; stroke-width:.9; stroke-linecap:round; opacity:.8 }
+.goose .body { fill:#fdfbf4; stroke:var(--figure); stroke-width:.8; stroke-linejoin:round }
+.goose .beak { fill:#d9822b }
+:root[data-tone=night] .goose .body { fill:#b9c2c6 }
+.ring ellipse { fill:none; stroke:var(--rill); stroke-width:1.4; transform-box:fill-box; transform-origin:center; opacity:0; animation:ring 2.2s var(--ease) both }
+.ring ellipse:nth-child(2) { animation-delay:.28s } .ring ellipse:nth-child(3) { animation-delay:.56s }
+@keyframes ring { 0% { transform:scale(.1); opacity:.75 } 100% { transform:scale(1.9); opacity:0 } }
+.blot circle { transform-box:fill-box; transform-origin:center; animation:blot 2.4s var(--ease) both }
+@keyframes blot { 0% { transform:scale(.1); opacity:1 } 60% { opacity:.7 } 100% { transform:scale(1.5); opacity:0 } }
+
+.branch { fill:none; stroke:var(--timber); stroke-width:4.6; stroke-linecap:round; opacity:.9 }
+.branch.thin { stroke-width:1.9 }
+.crown { fill:none; stroke:var(--petal); stroke-width:7.5; stroke-linecap:round; opacity:.84; transition:stroke .8s }
+.crown.small { stroke-width:4.4; opacity:.66 }
+:root[data-season=summer] .crown { stroke:var(--leaf) }
+:root[data-season=winter] .crown { opacity:0 }
+.shade { fill:var(--roof); opacity:.2 }
+.aura { opacity:var(--glow); transition:opacity .8s }
+.kiosk.lit .aura { animation:lit 6s ease-out }
+@keyframes lit { 0%,100% { opacity:var(--glow) } 8%,70% { opacity:1 } }
+.plinth { fill:var(--rock) }
+.plinth.line,.rail { fill:none; stroke:var(--timber); stroke-width:1.3; opacity:.8 }
+.plinth.line { stroke:var(--paper); opacity:.3 }
+.pillar { fill:var(--pillar) }
+.lintel { fill:var(--timber) }
+.lantern { fill:color-mix(in srgb,#ffb85c calc(var(--glow)*100%),var(--pillar)); stroke:var(--timber); stroke-width:.9 }
+.kiosk .sage { opacity:.7 }
+.tile { fill:none; stroke:var(--paper); stroke-width:1; opacity:.2 }
+.eave { fill:none; stroke:var(--paper); stroke-width:1.2; opacity:.34 }
+.finial { fill:var(--roof) }
+
+.ly-bamboo svg { transform-origin:95% 100%; animation:sway calc(8.5s*var(--tempo)) ease-in-out infinite alternate }
+.ly-bamboo.rustle svg { animation:rustle 1.3s ease-out,sway calc(8.5s*var(--tempo)) ease-in-out 1.3s infinite alternate }
+@keyframes sway { from { transform:rotate(-.5deg) skewX(.3deg) } to { transform:rotate(.75deg) skewX(-.5deg) } }
+@keyframes rustle { 0% { transform:rotate(0) } 18% { transform:rotate(1.7deg) skewX(-1.4deg) } 42% { transform:rotate(-1.2deg) skewX(.9deg) } 68% { transform:rotate(.8deg) } 100% { transform:rotate(-.5deg) skewX(.3deg) } }
+.grove path { fill:none; stroke-linecap:round }
+.grove.front { color:var(--bamboo) } .grove.back { color:var(--bamboo-far); opacity:.8 }
+.cane,.joint,.twig { stroke:currentColor }
+.joint { stroke-width:1.4; opacity:.9 } .twig { stroke-width:1 }
+.grove .blade { fill:currentColor; stroke:none }
+
+.flock { position:absolute; top:19%; left:-140px; width:130px; height:50px; color:var(--m-mid); opacity:0; animation:fly calc(84s*var(--tempo)) linear infinite }
+.flock.late { top:30%; animation-duration:calc(131s*var(--tempo)); animation-delay:calc(-70s*var(--tempo)) }
+.flock i { position:absolute; transform-origin:50% 85%; animation:flap .86s ease-in-out infinite alternate }
+.flock svg { display:block; width:100%; overflow:visible }
+.wing { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round }
+@keyframes fly { 0% { transform:translate3d(0,0,0); opacity:0 } 3% { opacity:.72 } 46% { opacity:.72 } 50%,100% { transform:translate3d(calc(100vw + 260px),-46px,0); opacity:0 } }
+@keyframes flap { from { transform:scaleY(1) } to { transform:scaleY(-.55) } }
+:root[data-tone=night] .flock { color:var(--m-far) }
+:root[data-off~=birds] .flock,:root[data-motion=gentle] .flock.late { display:none }
+
+.drift,.glints { position:absolute; inset:0 }
+.drift i { position:absolute; top:-18px; left:var(--x); animation:fall calc(var(--d)*var(--tempo)) linear infinite; animation-delay:var(--w) }
+.drift b { display:block; width:13px; height:5px; border-radius:100% 0; background:var(--petal); opacity:.8; scale:var(--s); rotate:var(--r);
+  animation:tumble 3.7s ease-in-out infinite alternate; animation-delay:var(--w) }
+:root[data-season=spring] .drift b { width:8px; height:7px; border-radius:80% 20% 70% 30% }
+:root[data-season=winter] .drift b { width:6px; height:6px; border-radius:50%; opacity:.92; box-shadow:0 0 4px var(--snow) }
+:root[data-season=summer] .drift i:nth-child(n+7),:root[data-motion=gentle] .drift i:nth-child(n+11),:root[data-off~=fall] .drift { display:none }
+@keyframes fall { from { transform:translate3d(0,0,0) } to { transform:translate3d(var(--dx),calc(var(--scene-h) + 30px),0) } }
+@keyframes tumble { from { transform:translateX(-12px) rotate(-50deg) } to { transform:translateX(14px) rotate(70deg) } }
+.glints { display:none }
+:root[data-tone=night]:not([data-season=winter]) .glints { display:block }
+.glints i { position:absolute; left:var(--x); top:var(--y); width:3px; height:3px; border-radius:50%; background:#f3e6a0; box-shadow:0 0 7px 2px #e8d67a88;
+  animation:glint var(--d) ease-in-out infinite alternate; animation-delay:var(--w) }
+@keyframes glint { 0% { transform:translate(0,0); opacity:0 } 30% { opacity:1 } 60% { opacity:.2 } 100% { transform:translate(38px,-26px); opacity:.9 } }
+
+/* A blurred cast shadow of leaves across the blank paper. */
+#shade { position:absolute; right:0; top:calc(var(--scene-h) - 70px); bottom:0; width:min(40vw,560px); max-height:560px; overflow:hidden; pointer-events:none;
+  opacity:.055; -webkit-mask-image:linear-gradient(105deg,transparent 12%,#000 70%); mask-image:linear-gradient(105deg,transparent 12%,#000 70%) }
+#shade svg { display:block; width:100%; height:560px; color:var(--ink); filter:blur(3px); transform-origin:100% 0; animation:sway 11s ease-in-out infinite alternate }
+:root[data-tone=night] #shade { opacity:.3 }
+:root[data-tone=night] #shade svg { color:#05090a }
+:root[data-off~=shade] #shade,:root[data-canvas=off] #shade,body[data-view=sub] #shade { display:none }
+
+/* Still: one composed frame. Asleep or scrolled away: everything holds its pose. */
+:root[data-motion=still] :is(.flock,.drift,.glints) { display:none }
+:is(#scene.away,body:has(#detail[open]) #scene,body:has(#detail[open]) #shade) * { animation-play-state:paused!important }
+.reach,.reach #stage { cursor:pointer }
+@media(max-width:550px) { .ly-right { translate:52px 0 } .ly-bamboo { translate:26px 0 } }
+@media(max-width:780px) {
+  body[data-view=sub] { --scene-h:214px }
+  .ly-bamboo { -webkit-mask-image:linear-gradient(transparent 24%,#000 50%); mask-image:linear-gradient(transparent 24%,#000 50%) }
+  #shade { display:none }
+}
+@media(min-width:2001px) {
+  #scene { -webkit-mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 72%,transparent);
+    mask-image:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 72%,transparent);
+    -webkit-mask-composite:source-in; mask-composite:intersect }
+}
